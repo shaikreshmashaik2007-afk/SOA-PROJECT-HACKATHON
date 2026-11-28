@@ -1,0 +1,238 @@
+databases:
+  - name: edupulse-student-db
+    databaseName: edupulse_student
+    user: edupulse_student
+    plan: 0.1c-256mb
+    region: singapore
+    postgresMajorVersion: "16"
+    ipAllowList: []
+
+  - name: edupulse-attendance-db
+    databaseName: edupulse_attendance
+    user: edupulse_attendance
+    plan: 0.1c-256mb
+    region: singapore
+    postgresMajorVersion: "16"
+    ipAllowList: []
+
+  - name: edupulse-result-db
+    databaseName: edupulse_result
+    user: edupulse_result
+    plan: 0.1c-256mb
+    region: singapore
+    postgresMajorVersion: "16"
+    ipAllowList: []
+
+services:
+  - type: pserv
+    name: edupulse-eureka
+    runtime: docker
+    plan: 0.5c-512mb
+    region: singapore
+    dockerContext: .
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: SERVICE_PATH
+        value: eureka-server
+      - key: JAR_NAME
+        value: eureka-server
+      - key: APP_PORT
+        value: "8761"
+      - key: JAVA_TOOL_OPTIONS
+        value: -XX:MaxRAMPercentage=65.0 -XX:+UseSerialGC
+
+  - type: pserv
+    name: edupulse-student
+    runtime: docker
+    plan: 0.5c-512mb
+    region: singapore
+    dockerContext: .
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: SERVICE_PATH
+        value: student-service
+      - key: JAR_NAME
+        value: student-service
+      - key: APP_PORT
+        value: "8081"
+      - key: JAVA_TOOL_OPTIONS
+        value: -XX:MaxRAMPercentage=65.0 -XX:+UseSerialGC
+      - key: EUREKA_SERVER_HOST
+        fromService:
+          type: pserv
+          name: edupulse-eureka
+          property: host
+      - key: EUREKA_SERVER_PORT
+        value: "8761"
+      - key: DB_HOST
+        fromDatabase:
+          name: edupulse-student-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: edupulse-student-db
+          property: port
+      - key: DB_USERNAME
+        fromDatabase:
+          name: edupulse-student-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: edupulse-student-db
+          property: password
+      - key: DB_NAME
+        fromDatabase:
+          name: edupulse-student-db
+          property: database
+
+  - type: pserv
+    name: edupulse-attendance
+    runtime: docker
+    plan: 0.5c-512mb
+    region: singapore
+    dockerContext: .
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: SERVICE_PATH
+        value: attendance-service
+      - key: JAR_NAME
+        value: attendance-service
+      - key: APP_PORT
+        value: "8082"
+      - key: JAVA_TOOL_OPTIONS
+        value: -XX:MaxRAMPercentage=65.0 -XX:+UseSerialGC
+      - key: EUREKA_SERVER_HOST
+        fromService:
+          type: pserv
+          name: edupulse-eureka
+          property: host
+      - key: EUREKA_SERVER_PORT
+        value: "8761"
+      - key: DB_HOST
+        fromDatabase:
+          name: edupulse-attendance-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: edupulse-attendance-db
+          property: port
+      - key: DB_USERNAME
+        fromDatabase:
+          name: edupulse-attendance-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: edupulse-attendance-db
+          property: password
+      - key: DB_NAME
+        fromDatabase:
+          name: edupulse-attendance-db
+          property: database
+
+  - type: pserv
+    name: edupulse-result
+    runtime: docker
+    plan: 0.5c-512mb
+    region: singapore
+    dockerContext: .
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: SERVICE_PATH
+        value: result-service
+      - key: JAR_NAME
+        value: result-service
+      - key: APP_PORT
+        value: "8083"
+      - key: JAVA_TOOL_OPTIONS
+        value: -XX:MaxRAMPercentage=65.0 -XX:+UseSerialGC
+      - key: EUREKA_SERVER_HOST
+        fromService:
+          type: pserv
+          name: edupulse-eureka
+          property: host
+      - key: EUREKA_SERVER_PORT
+        value: "8761"
+      - key: DB_HOST
+        fromDatabase:
+          name: edupulse-result-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: edupulse-result-db
+          property: port
+      - key: DB_USERNAME
+        fromDatabase:
+          name: edupulse-result-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: edupulse-result-db
+          property: password
+      - key: DB_NAME
+        fromDatabase:
+          name: edupulse-result-db
+          property: database
+
+  - type: pserv
+    name: edupulse-auth
+    runtime: docker
+    plan: 0.5c-512mb
+    region: singapore
+    dockerContext: .
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: SERVICE_PATH
+        value: auth-service
+      - key: JAR_NAME
+        value: auth-service
+      - key: APP_PORT
+        value: "8084"
+      - key: JAVA_TOOL_OPTIONS
+        value: -XX:MaxRAMPercentage=65.0 -XX:+UseSerialGC
+      - key: EUREKA_SERVER_HOST
+        fromService:
+          type: pserv
+          name: edupulse-eureka
+          property: host
+      - key: EUREKA_SERVER_PORT
+        value: "8761"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: USER_USERNAME
+        value: user
+      - key: USER_PASSWORD
+        sync: false
+
+  - type: web
+    name: edupulse-gateway
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerContext: .
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SERVICE_PATH
+        value: api-gateway
+      - key: JAR_NAME
+        value: api-gateway
+      - key: APP_PORT
+        value: "10000"
+      - key: JAVA_TOOL_OPTIONS
+        value: -XX:MaxRAMPercentage=65.0 -XX:+UseSerialGC
+      - key: EUREKA_SERVER_HOST
+        fromService:
+          type: pserv
+          name: edupulse-eureka
+          property: host
+      - key: EUREKA_SERVER_PORT
+        value: "8761"
+      - key: JWT_SECRET
+        fromService:
+          type: pserv
+          name: edupulse-auth
+          envVarKey: JWT_SECRET

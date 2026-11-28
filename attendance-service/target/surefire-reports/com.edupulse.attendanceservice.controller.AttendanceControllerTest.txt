@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.edupulse.attendanceservice.controller.AttendanceControllerTest
+-------------------------------------------------------------------------------
+Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.609 s -- in com.edupulse.attendanceservice.controller.AttendanceControllerTest

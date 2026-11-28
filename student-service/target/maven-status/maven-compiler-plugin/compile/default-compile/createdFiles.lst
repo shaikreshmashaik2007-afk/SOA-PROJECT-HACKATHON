@@ -1,0 +1,9 @@
+com\edupulse\studentservice\exception\ErrorDetails.class
+com\edupulse\studentservice\entity\Student.class
+com\edupulse\studentservice\exception\ResourceNotFoundException.class
+com\edupulse\studentservice\repository\StudentRepository.class
+com\edupulse\studentservice\StudentServiceApplication.class
+com\edupulse\studentservice\service\StudentService.class
+com\edupulse\studentservice\service\impl\StudentServiceImpl.class
+com\edupulse\studentservice\exception\GlobalExceptionHandler.class
+com\edupulse\studentservice\controller\StudentController.class

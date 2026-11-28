@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.edupulse.studentservice.StudentServiceApplicationTests
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 17.29 s -- in com.edupulse.studentservice.StudentServiceApplicationTests
